@@ -1,16 +1,9 @@
-#include <image_representation/ImageRepresentation.h>
+#include <image_representation/ImageRepresentation.hpp>
 
-int main(int argc, char* argv[])
+int main(int argc, char *argv[])
 {
-  ros::init(argc, argv, "image_representation");
-
-  ros::NodeHandle nh;
-  ros::NodeHandle nh_private("~");
-
-  bool left = true;
-  image_representation::ImageRepresentation ts(nh, nh_private);
-
-  ros::spin();
-
+  rclcpp::init(argc, argv);
+  rclcpp::spin(std::make_shared<image_representation::ImageRepresentation>());
+  rclcpp::shutdown();
   return 0;
 }

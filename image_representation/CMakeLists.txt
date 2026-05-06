@@ -1,31 +1,67 @@
-cmake_minimum_required(VERSION 2.8.3)
+cmake_minimum_required(VERSION 3.14)
 project(image_representation)
 
-set(CMAKE_CXX_STANDARD 14)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_BUILD_TYPE DEBUG)
-SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++14 -O3")
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 17)
+  set(CMAKE_CXX_STANDARD_REQUIRED ON)
+endif()
 
-find_package(catkin_simple REQUIRED)
-find_package(OpenCV REQUIRED)
-find_package(Boost REQUIRED COMPONENTS python numpy)
-find_package(PythonLibs REQUIRED)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+  add_compile_options(-Wall -Wextra -O3)
+endif()
+
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(std_msgs REQUIRED)
+find_package(builtin_interfaces REQUIRED)
+find_package(dvs_msgs REQUIRED)
 find_package(sdevo_msgs REQUIRED)
+find_package(OpenCV REQUIRED)
+find_package(Eigen3 REQUIRED)
+find_package(yaml-cpp REQUIRED)
 
-
-catkin_simple(ALL_DEPS_REQUIRED)
-
-include_directories(include ${catkin_INCLUDE_DIRS} ${Boost_INCLUDE_DIRS} ${PYTHON_INCLUDE_DIRS})
-
-cs_add_executable(image_representation
-   src/ImageRepresentation.cpp
-   src/ImageRepresentation_node.cpp
+include_directories(
+  include
+  ${OpenCV_INCLUDE_DIRS}
+  ${EIGEN3_INCLUDE_DIRS}
 )
 
+add_executable(image_representation
+  src/ImageRepresentation.cpp
+  src/ImageRepresentation_node.cpp
+)
+ament_target_dependencies(image_representation
+  rclcpp
+  std_msgs
+  builtin_interfaces
+  dvs_msgs
+  sdevo_msgs
+)
 target_link_libraries(image_representation
-   ${catkin_LIBRARIES}
-   ${OpenCV_LIBRARIES}
-   yaml-cpp
+  ${OpenCV_LIBS}
+  yaml-cpp
 )
 
-cs_install()
+add_executable(global_timer
+  src/global_timer_node.cpp
+)
+ament_target_dependencies(global_timer
+  rclcpp
+  builtin_interfaces
+)
+
+install(TARGETS
+  image_representation
+  global_timer
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+install(DIRECTORY cfg calib
+  DESTINATION share/${PROJECT_NAME}
+)
+
+ament_package()
